@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rédaction — Première Spé Maths</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --ink:#1c2321; --paper:#f7f5f0; --line:#dcd6c9; --accent:#2f5233;
+    --accent-soft:#e4ede4; --red:#9c3d34;
+    --mono: 'IBM Plex Mono', monospace; --serif: 'Fraunces', serif; --sans: 'Inter', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);min-height:100vh;}
+  .wrap{max-width:640px;margin:0 auto;padding:32px 20px 80px;}
+  header{margin-bottom:28px;}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:8px;}
+  h1{font-family:var(--serif);font-weight:600;font-size:32px;line-height:1.05;margin:0 0 6px;letter-spacing:-0.01em;}
+  .sub{font-size:14px;color:#5c6660;line-height:1.5;}
+  .notice{
+    background:#fdf6e3;border:1px solid #e8d9a8;color:#7a5c17;
+    padding:10px 14px;border-radius:8px;font-size:12.5px;margin-bottom:20px;line-height:1.5;
+  }
+  .steps{display:flex;gap:6px;margin:28px 0 24px;}
+  .step-dot{flex:1;height:3px;background:var(--line);border-radius:2px;overflow:hidden;}
+  .step-dot.active{background:var(--accent);}
+  .step-dot.done{background:var(--accent);opacity:.5;}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:16px;}
+  .card h2{font-family:var(--serif);font-size:19px;font-weight:600;margin:0 0 6px;}
+  .card p.desc{font-size:14px;color:#5c6660;margin:0 0 18px;line-height:1.5;}
+  .upload-zone{
+    border:1.5px dashed var(--line);border-radius:10px;padding:28px 16px;text-align:center;
+    cursor:pointer;transition:border-color .15s ease, background .15s ease;position:relative;
+  }
+  .upload-zone:hover{border-color:var(--accent);background:var(--accent-soft);}
+  .upload-zone.has-image{padding:0;border-style:solid;}
+  .upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+  .upload-zone img{width:100%;display:block;border-radius:8px;max-height:340px;object-fit:contain;background:#000;}
+  .upload-icon{font-size:28px;margin-bottom:8px;display:block;}
+  .upload-label{font-size:14px;font-weight:500;color:var(--ink);}
+  .upload-hint{font-size:12px;color:#8b9490;margin-top:4px;}
+  button.primary{
+    width:100%;margin-top:16px;padding:14px;background:var(--accent);color:#fff;border:none;
+    border-radius:9px;font-family:var(--sans);font-weight:600;font-size:15px;cursor:pointer;
+    transition:background .15s ease, transform .1s ease;
+  }
+  button.primary:disabled{background:#b7c2ba;cursor:not-allowed;}
+  button.primary:not(:disabled):active{transform:scale(.985);}
+  button.ghost{
+    width:100%;margin-top:10px;padding:12px;background:transparent;color:var(--accent);
+    border:1px solid var(--line);border-radius:9px;font-family:var(--sans);font-weight:500;
+    font-size:14px;cursor:pointer;
+  }
+  .loading{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13px;color:var(--accent);padding:16px 0;}
+  .spinner{width:14px;height:14px;border-radius:50%;border:2px solid var(--accent-soft);border-top-color:var(--accent);animation:spin .7s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .result{
+    font-family:var(--mono);font-size:14.5px;line-height:1.85;white-space:pre-wrap;
+    background:#fbfaf6;border:1px solid var(--line);border-left:3px solid var(--accent);
+    border-radius:8px;padding:20px;margin-top:4px;
+  }
+  .result.correction{border-left-color:var(--red);}
+  .badge{
+    display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.05em;
+    text-transform:uppercase;padding:3px 8px;border-radius:5px;background:var(--accent-soft);
+    color:var(--accent);margin-bottom:12px;
+  }
+  footer{text-align:center;font-size:12px;color:#9aa39d;margin-top:32px;font-family:var(--mono);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Atelier de rédaction — Première Spé</div>
+    <h1>Photo. Modèle. Recopie. Correction.</h1>
+    <p class="sub">Prends ton exercice en photo, étudie la rédaction d'un prof d'élite, recopie-la à la main, puis fais-toi corriger.</p>
+    <div class="notice">Mode test — pas d'IA branchée. Le flow (upload, navigation, affichage) est simulé avec un texte d'exemple pour valider que l'interface fonctionne parfaitement avant de rebrancher l'IA.</div>
+  </header>
+
+  <div class="steps">
+    <div class="step-dot" id="dot-1"></div>
+    <div class="step-dot" id="dot-2"></div>
+    <div class="step-dot" id="dot-3"></div>
+  </div>
+
+  <!-- STEP 1: Upload exercise -->
+  <div class="card" id="step1">
+    <span class="badge">Étape 1</span>
+    <h2>Photographie l'énoncé</h2>
+    <p class="desc">Cadre bien le texte de l'exercice, lumière suffisante.</p>
+    <div class="upload-zone" id="zone1">
+      <input type="file" accept="image/*" id="file1">
+      <div id="zone1-content">
+        <span class="upload-icon">📷</span>
+        <div class="upload-label">Ajouter une photo</div>
+        <div class="upload-hint">Depuis l'appareil, la galerie ou tes fichiers</div>
+      </div>
+    </div>
+    <button class="primary" id="btn-analyser" disabled>Générer la rédaction modèle</button>
+  </div>
+
+  <!-- STEP 2: Model shown -->
+  <div class="card" id="step2" style="display:none;">
+    <span class="badge">Étape 2</span>
+    <h2>Rédaction modèle</h2>
+    <p class="desc">Étudie-la, puis recopie-la à la main sur ta feuille pour t'entraîner.</p>
+    <div id="loading2" class="loading" style="display:none;">
+      <div class="spinner"></div> Analyse de l'énoncé et rédaction en cours...
+    </div>
+    <div id="result-modele" class="result" style="display:none;"></div>
+    <button class="primary" id="btn-jai-recopie" style="display:none;">J'ai recopié — passer à la correction</button>
+  </div>
+
+  <!-- STEP 3: Upload student version -->
+  <div class="card" id="step3" style="display:none;">
+    <span class="badge">Étape 3</span>
+    <h2>Photographie ta rédaction</h2>
+    <p class="desc">Prends en photo ta copie manuscrite pour recevoir une correction précise.</p>
+    <div class="upload-zone" id="zone2">
+      <input type="file" accept="image/*" id="file2">
+      <div id="zone2-content">
+        <span class="upload-icon">✏️</span>
+        <div class="upload-label">Ajouter ma copie</div>
+        <div class="upload-hint">Depuis l'appareil, la galerie ou tes fichiers</div>
+      </div>
+    </div>
+    <button class="primary" id="btn-corriger" disabled>Corriger ma rédaction</button>
+  </div>
+
+  <!-- STEP 4: Correction result -->
+  <div class="card" id="step4" style="display:none;">
+    <span class="badge">Correction</span>
+    <h2>Retour du correcteur</h2>
+    <div id="loading4" class="loading" style="display:none;">
+      <div class="spinner"></div> Correction en cours...
+    </div>
+    <div id="result-correction" class="result correction" style="display:none;"></div>
+    <button class="ghost" id="btn-recommencer" style="display:none;">Faire un nouvel exercice</button>
+  </div>
+
+  <footer>fait pour la reprise spé maths — été 2026</footer>
+</div>
+
+<script>
+const EXEMPLE_MODELE = `Exercice — exemple de rédaction (mode test, sans IA)
+
+On considère la suite définie pour tout entier naturel n par u(n) = 2 + 3/(n+1).
+
+1) Calcul du 15e terme
+
+Pour tout entier naturel n, on a u(n) = 2 + 3/(n+1).
+
+Pour n = 14 (le 15e terme correspond à l'indice 14 si la suite commence à u(0)) :
+u(14) = 2 + 3/(14+1)
+u(14) = 2 + 3/15
+u(14) = 2 + 1/5
+u(14) = 11/5
+
+D'où le 15e terme de la suite vaut 11/5.
+
+2) Terme de rang 1000
+
+On a u(1000) = 2 + 3/(1000+1) = 2 + 3/1001.
+
+Donc u(1000) = 2 + 3/1001.
+
+[Ceci est un texte d'exemple généré sans IA, uniquement pour tester l'affichage.]`;
+
+const EXEMPLE_CORRECTION = `Correction — exemple (mode test, sans IA)
+
+Note de fond : 8/10
+Le raisonnement est juste, les calculs sont corrects.
+
+Note de forme : 6/10
+Quelques sauts de ligne manquants entre les étapes. La conclusion pourrait être plus clairement mise en valeur (soulignée ou encadrée).
+
+Conseils :
+1. Sépare toujours chaque étape de calcul par un saut de ligne.
+2. Introduis chaque étape avec "On a...", "D'où...", "Donc..." pour guider le correcteur.
+3. Encadre ou souligne la réponse finale.
+
+[Ceci est un texte d'exemple généré sans IA, uniquement pour tester l'affichage.]`;
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function setDot(n, state) {
+  document.getElementById('dot-' + n).className = 'step-dot ' + state;
+}
+
+function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// --- Step 1: upload exercise photo ---
+const file1 = document.getElementById('file1');
+const zone1content = document.getElementById('zone1-content');
+const btnAnalyser = document.getElementById('btn-analyser');
+
+file1.addEventListener('change', async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const dataUrl = await fileToBase64(f);
+  zone1content.innerHTML = `<img src="${dataUrl}">`;
+  document.getElementById('zone1').classList.add('has-image');
+  btnAnalyser.disabled = false;
+  setDot(1, 'active');
+});
+
+btnAnalyser.addEventListener('click', async () => {
+  btnAnalyser.disabled = true;
+  btnAnalyser.textContent = 'Analyse en cours...';
+  document.getElementById('step2').style.display = 'block';
+  document.getElementById('loading2').style.display = 'flex';
+  document.getElementById('step2').scrollIntoView({behavior:'smooth', block:'start'});
+
+  await wait(1200); // simulation du temps de traitement
+
+  document.getElementById('loading2').style.display = 'none';
+  const resModele = document.getElementById('result-modele');
+  resModele.textContent = EXEMPLE_MODELE;
+  resModele.style.display = 'block';
+  document.getElementById('btn-jai-recopie').style.display = 'block';
+  setDot(1, 'done');
+  setDot(2, 'active');
+});
+
+// --- Step 2 -> 3 ---
+document.getElementById('btn-jai-recopie').addEventListener('click', () => {
+  document.getElementById('step3').style.display = 'block';
+  document.getElementById('step3').scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+// --- Step 3: upload student version ---
+const file2 = document.getElementById('file2');
+const zone2content = document.getElementById('zone2-content');
+const btnCorriger = document.getElementById('btn-corriger');
+
+file2.addEventListener('change', async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const dataUrl = await fileToBase64(f);
+  zone2content.innerHTML = `<img src="${dataUrl}">`;
+  document.getElementById('zone2').classList.add('has-image');
+  btnCorriger.disabled = false;
+});
+
+btnCorriger.addEventListener('click', async () => {
+  btnCorriger.disabled = true;
+  btnCorriger.textContent = 'Correction en cours...';
+  document.getElementById('step4').style.display = 'block';
+  document.getElementById('loading4').style.display = 'flex';
+  document.getElementById('step4').scrollIntoView({behavior:'smooth', block:'start'});
+  setDot(2, 'done');
+  setDot(3, 'active');
+
+  await wait(1200); // simulation du temps de traitement
+
+  document.getElementById('loading4').style.display = 'none';
+  const resCorrection = document.getElementById('result-correction');
+  resCorrection.textContent = EXEMPLE_CORRECTION;
+  resCorrection.style.display = 'block';
+  document.getElementById('btn-recommencer').style.display = 'block';
+  setDot(3, 'done');
+});
+
+document.getElementById('btn-recommencer').addEventListener('click', () => {
+  location.reload();
+});
+</script>
+</body>
+</html>
